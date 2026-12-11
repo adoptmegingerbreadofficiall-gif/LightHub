@@ -164,12 +164,14 @@ local function showLoaderToast(subtitle, accentColor)
 end
 
 local function httpGetSafe(url)
+    local sep = string.find(url, "?", 1, true) and "&" or "?"
+    local reqUrl = url .. sep .. "t=" .. tostring(math.floor(os.time() / 15))
     local reqFn = (typeof(request) == "function" and request)
         or (typeof(http_request) == "function" and http_request)
         or (syn and typeof(syn) == "table" and typeof(syn.request) == "function" and syn.request)
         or (http and typeof(http) == "table" and typeof(http.request) == "function" and http.request)
     if reqFn then
-        local okReq, res = pcall(reqFn, { Url = url, Method = "GET" })
+        local okReq, res = pcall(reqFn, { Url = reqUrl, Method = "GET" })
         if okReq and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
             local status = tonumber(res.StatusCode or res.Status) or 200
             if status >= 200 and status < 300 then
@@ -178,7 +180,7 @@ local function httpGetSafe(url)
         end
     end
     local ok, body = pcall(function()
-        return game:HttpGet(url)
+        return game:HttpGet(reqUrl)
     end)
     if ok and type(body) == "string" and #body > 0 then
         return true, body
